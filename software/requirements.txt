@@ -1,5 +1,5 @@
 coverage==7.10.5
-dynaconf==3.2.11
+dynaconf==3.2.13
 iniconfig==2.1.0
 packaging==25.0
 pluggy==1.6.0
