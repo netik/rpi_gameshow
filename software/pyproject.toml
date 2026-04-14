@@ -8,12 +8,12 @@ dependencies = [
     "mypy>=1.17.0",
     "pygame>=2.6.1",
     "pyserial>=3.5",
-    "pytest>=8.4.1",
+    "pytest>=9.0.3",
 ]
 
 [project.optional-dependencies]
 test = [
-    "pytest>=7.4.0",
+    "pytest>=9.0.3",
     "pytest-cov>=4.1.0",
     "pytest-mock>=3.11.0",
     "pytest-asyncio>=0.21.0",
