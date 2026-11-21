@@ -278,45 +278,63 @@ def draw_title(context):
 def draw_splash(context):
     """
     Display splash screen and wait for user input.
-    
-    This function shows a splash screen image and pauses the game until
-    the user presses any key. It's used for game startup and can be
-    triggered manually during gameplay.
+
+    The logo drifts diagonally and bounces off the display edges (DVD-style)
+    until any key is pressed.
 
     Args:
         context (Context): Current game context containing display information
 
     Note:
         - Loads and displays splash image from config.SPLASH
-        - Centers the image on screen
-        - Blocks execution until any key is pressed
+        - Animates until any key is pressed
         - Transitions game state to SPLASH during display
         - Returns to IDLE state after keypress
         - Calls render_all() to refresh the display
-        - Uses pygame.display.flip() for immediate visual feedback
     """
     print("Drawing splash screen and pausing. Press any key to resume.")
     context.state = GameState.SPLASH
     clear_display(context)
 
     img = pygame.image.load(config.SPLASH)
-    context.screen.blit(
-        img,
-        (
-            context.screen_info.current_w / 2 - img.get_width() / 2,
-            context.screen_info.current_h / 2 - img.get_width() / 2,
-        ),
-    )
-    pygame.display.flip()
+    screen_w = context.screen_info.current_w
+    screen_h = context.screen_info.current_h
+    img_w, img_h = img.get_width(), img.get_height()
 
-    # block for keypress
+    x = (screen_w - img_w) / 2
+    y = (screen_h - img_h) / 2
+    speed = 90  # pixels per second
+    vx = vy = speed / math.sqrt(2)
+
     waiting = True
     while waiting:
-        event = pygame.event.wait()
-        if event.type == pygame.KEYDOWN:
-            waiting = False
+        dt = context.pyclock.tick(config.FPS) / 1000.0
 
-    pygame.display.flip()
+        for event in pygame.event.get():
+            if event.type == pygame.KEYDOWN:
+                waiting = False
+                break
+
+        x += vx * dt
+        y += vy * dt
+
+        if x <= 0:
+            x = 0
+            vx = abs(vx)
+        elif x + img_w >= screen_w:
+            x = screen_w - img_w
+            vx = -abs(vx)
+
+        if y <= 0:
+            y = 0
+            vy = abs(vy)
+        elif y + img_h >= screen_h:
+            y = screen_h - img_h
+            vy = -abs(vy)
+
+        clear_display(context)
+        context.screen.blit(img, (int(x), int(y)))
+        pygame.display.flip()
 
     context.state = GameState.IDLE
     render_all(context)
